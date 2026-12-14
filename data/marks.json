@@ -11,10 +11,28 @@
  ],
  "lease": [
   {
+   "id": 143,
+   "name": "KINX Dogok",
+   "org": "KINX Inc.",
+   "at": 1797233400000
+  },
+  {
    "id": 2491,
    "name": "kt cloud Mokdong(MD2)",
    "org": "kt cloud Co., Ltd",
    "at": 1797232365377
+  },
+  {
+   "id": 7354,
+   "name": "Equinix SL1 - Seoul",
+   "org": "Equinix, Inc.",
+   "at": 1797233400000
+  },
+  {
+   "id": 7674,
+   "name": "KINX Gasan",
+   "org": "KINX Inc.",
+   "at": 1797233400000
   },
   {
    "id": 9210,
@@ -35,10 +53,28 @@
    "at": 1797232369508
   },
   {
+   "id": 10550,
+   "name": "KINX Bundang",
+   "org": "KINX Inc.",
+   "at": 1797233400000
+  },
+  {
+   "id": 10551,
+   "name": "KINX Sangam",
+   "org": "KINX Inc.",
+   "at": 1797233400000
+  },
+  {
    "id": 11210,
    "name": "Daou MaPo",
    "org": "DAOU TECHNOLOGY",
    "at": 1797232372979
+  },
+  {
+   "id": 11248,
+   "name": "KINX Pyeongchon",
+   "org": "KINX Inc.",
+   "at": 1797233400000
   },
   {
    "id": 11395,
@@ -89,6 +125,12 @@
    "at": 1797232379826
   },
   {
+   "id": 15854,
+   "name": "Equinix SL4 - Seoul",
+   "org": "Equinix, Inc.",
+   "at": 1797233400000
+  },
+  {
    "id": 15919,
    "name": "NetRealty SEL1 - Gasan",
    "org": "NetRealty",
@@ -99,6 +141,12 @@
    "name": "kt cloud Gasan",
    "org": "kt cloud Co., Ltd",
    "at": 1797232382786
+  },
+  {
+   "id": 16879,
+   "name": "KINX Gwacheon",
+   "org": "KINX Inc.",
+   "at": 1797233400000
   }
  ]
 }
