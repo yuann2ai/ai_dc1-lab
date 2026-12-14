@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한국 AI 데이터센터 찾기</title>
+<meta name="claude:search" content="PeeringDB에 등록된 한국 데이터센터 47곳을 지도와 목록으로 검색하는 페이지. 이름·운영사·도시로 찾고, 임대 가능 여부(영업 연락처·직접 표시)와 전력 사양, 변전소 이중화로 거르고, AI 데이터센터로 직접 표시해 모아 볼 수 있다. 흰 바탕에 검은 글자와 빨간 강조색을 쓴 시간표 같은 디자인에 시도 경계 지도가 붙어 있다. 데이터센터 디렉터리, 코로케이션 지도라고도 부를 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--land:light-dark(#f2f2f2,#1a1a1a);--edge:light-dark(#c9c9c9,#3a3a3a);--red:#e4002b;--chip:light-dark(#f4f4f4,#1b1b1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-top:10px solid var(--ink)}
+h1{font:800 clamp(30px,4.4vw,50px)/1.05 Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--grey);margin:0 0 18px;max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.figs div{padding:10px 12px 12px 0}
+.figs b{display:block;font:800 clamp(28px,4vw,46px)/1 Archivo,sans-serif;font-stretch:112%}
+.figs span{color:var(--grey);font-size:14px}
+.figs .ai b{color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+#q{flex:1 1 240px;height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);border-radius:0}
+select{height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--chip);cursor:pointer;border-radius:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ai[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.mapbox{position:sticky;top:12px;border-top:2px solid var(--ink)}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;flex-wrap:wrap}
+.mapbar .seg{display:flex}
+.mapbar .seg button+button{border-left:0}
+#map{display:block;width:100%;height:min(72vh,640px);background:var(--bg)}
+#map path{fill:var(--land);stroke:var(--edge);stroke-width:.4;vector-effect:non-scaling-stroke}
+#map circle{cursor:pointer}
+#map text{fill:var(--grey);font-family:"Noto Sans KR",sans-serif;pointer-events:none}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--grey);padding:6px 0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.list{border-top:2px solid var(--ink)}
+.count{font-size:14px;color:var(--grey);padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover,.row.sel{background:var(--chip)}
+.row .n{font:800 26px/1 Archivo,sans-serif;font-stretch:112%;text-align:right}
+.row .n small{display:block;font:400 11px/1.3 "Noto Sans KR",sans-serif;color:var(--grey);font-stretch:100%}
+.row h3{margin:0;font-size:16px;line-height:1.3}
+.row p{margin:2px 0 0;font-size:13px;color:var(--grey)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);padding:0 6px;margin:4px 4px 0 0;color:var(--ink)}
+.tag.r{border-color:var(--red);color:var(--red)}
+.row .btns{display:flex;gap:6px}.row .btns button{min-width:52px;font-weight:600}
+#detail{border-top:10px solid var(--ink);margin-top:8px}
+#detail h2{font:800 clamp(24px,3vw,36px)/1.1 Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;margin:0 0 6px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 28px;margin:16px 0}
+.dgrid div{border-top:1px solid var(--line);padding:8px 0}
+.dgrid dt{font-size:13px;color:var(--grey)}
+.dgrid dd{margin:0;overflow-wrap:anywhere}
+.notes{white-space:pre-wrap;max-width:75ch;color:var(--ink)}
+a{color:inherit}
+.empty{padding:28px 0;color:var(--grey)}
+footer{color:var(--grey);font-size:13px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:14px;display:none}
+@media(max-width:820px){main.wrap{grid-template-columns:minmax(0,1fr)}.mapbox{position:static}#map{height:min(60vh,460px)}}
+@media(max-width:820px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>한국 데이터센터 47곳 중 43곳이 수도권에</h1>
+  <p class="sub">PeeringDB에 등록된 한국 시설(<code>api/fac?country=KR</code>)을 검색합니다. PeeringDB에는 AI 데이터센터 여부가 없으므로, GPU·고밀도 전력이 확인된 곳은 <b>AI</b> 버튼으로 표시하세요. 표시는 이 페이지를 여는 모든 사람과 공유됩니다. PeeringDB에는 빈 공간(매물) 정보가 없어서, 영업 연락처를 공개했거나 <b>임대</b> 버튼으로 표시한 시설을 임대 가능으로 보고 처음에는 이 시설들만 보여 줍니다.</p>
+  <div class="figs">
+   <div><b id="fTotal">47</b><span>등록 시설</span></div>
+   <div><b id="fSale">24</b><span>임대 가능 (연락처 공개·표시)</span></div>
+   <div><b id="fVac">10</b><span>480 VAC 전력 표기</span></div>
+   <div><b id="fSub">14</b><span>변전소 이중화</span></div>
+   <div class="ai"><b id="fAi">0</b><span>AI DC로 표시함</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap tools">
+  <input id="q" type="search" placeholder="이름, 운영사, 도시, 주소 검색" aria-label="검색">
+  <select id="org" aria-label="운영사"><option value="">모든 운영사</option></select>
+  <select id="sort" aria-label="정렬">
+   <option value="net">네트워크 많은 순</option>
+   <option value="ix">IX 많은 순</option>
+   <option value="name">이름순</option>
+   <option value="upd">최근 수정순</option>
+  </select>
+  <button id="tSale" aria-pressed="true">임대 가능만</button>
+  <button id="tAi" class="ai" aria-pressed="false">AI DC만</button>
+  <button id="tVac" aria-pressed="false">480 VAC</button>
+  <button id="tSub" aria-pressed="false">변전소 이중화</button>
+  <button id="reset">초기화</button>
+ </div>
+</section>
+
+<main class="wrap band" style="padding-top:0">
+ <div class="mapbox">
+  <div class="mapbar">
+   <div class="seg"><button id="vAll" aria-pressed="false">전국</button><button id="vCap" aria-pressed="true">수도권</button></div>
+   <span id="hint" style="font-size:13px;color:var(--grey)">점을 누르면 상세가 열립니다</span>
+  </div>
+  <svg id="map" role="img" aria-label="한국 데이터센터 위치 지도"><g id="land"></g><g id="lbl"></g><g id="dots"></g></svg>
+  <div class="key">
+   <span><i style="background:var(--ink)"></i>시설 (크기 = 네트워크 수)</span>
+   <span><i style="background:var(--red)"></i>AI DC 표시</span>
+   <span><i style="border:2px solid var(--grey)"></i>좌표 없음 · 도시 중심에 표시</span>
+  </div>
+ </div>
+ <div class="list">
+  <div id="sync" class="count" style="border-bottom:0;padding-bottom:0">공유 저장 연결 중…</div>
+  <div class="count"><span id="cnt"></span><button id="copy" style="min-height:32px;font-size:14px">AI 표시 목록 복사</button></div>
+  <div id="rows"></div>
+ </div>
+</main>
+
+<section class="band" id="detailBand" hidden>
+ <div class="wrap" id="detail"></div>
+</section>
+
+<footer class="band">
+ <div class="wrap">데이터: PeeringDB API, 2026-12-14에 받은 사본 (마지막 수정 2026-10-27). 지도 경계: 통계청 2013 시도 경계(southkorea-maps). AI DC와 임대 가능 표시는 공유 저장소에 기록되어 이 페이지를 여는 사람 모두에게 보입니다 (로그인하지 않으면 이 브라우저에만 저장).</div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const GEO=__GEO__;
+const DATA=__DATA__;
+const KEY='kr-dc-ai-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ai=new Set(),lease=new Set(),db=null,local=[];
+try{local=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+ai=new Set(local);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...ai]))}catch(e){}};
+const sync=(t,btn)=>{const e=$('#sync');e.textContent=t;if(btn){const b=document.createElement('button');b.id='move';b.textContent=btn;b.style.cssText='min-height:32px;font-size:14px';e.append(b)}};
+const st={q:'',org:'',sort:'net',sale:true,ai:false,vac:false,sub:false,view:'cap',sel:null};
+const VIEWS={all:[0,0,0,0],cap:null};
+// bounds
+{let xs=[],ys=[];GEO.forEach(g=>g.d.replace(/-?[\d.]+,-?[\d.]+/g,m=>{const[a,b]=m.split(',');xs.push(+a);ys.push(+b)}));
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);VIEWS.all=[x0-4,y0-4,x1-x0+8,y1-y0+8];
+ const P=(lon,lat)=>[(lon-124)*Math.cos(36.5*Math.PI/180)*100,(39-lat)*100];
+ const a=P(126.6,37.78),b=P(127.35,37.15);VIEWS.cap=[a[0],a[1],b[0]-a[0],b[1]-a[1]];}
+$('#land').innerHTML=GEO.map(g=>`<path d="${g.d}"><title>${esc(g.n)}</title></path>`).join('');
+// org options
+[...new Set(DATA.map(d=>d.org_name))].sort().forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;$('#org').append(op)});
+const has480=d=>(d.available_voltage_services||[]).some(v=>/^(400|480) VAC$/.test(v));
+const hasSale=d=>!!(d.sales_email||d.sales_phone)||lease.has(d.id);
+const list=()=>{
+ const q=st.q.trim().toLowerCase();
+ let r=DATA.filter(d=>(!q||[d.name,d.org_name,d.city,d.state,d.address1,d.address2,d.aka,d.notes].join(' ').toLowerCase().includes(q))
+  &&(!st.org||d.org_name===st.org)&&(!st.ai||ai.has(d.id))&&(!st.vac||has480(d))&&(!st.sub||d.diverse_serving_substations)&&(!st.sale||hasSale(d)));
+ const s={net:(a,b)=>b.net_count-a.net_count||a.name.localeCompare(b.name),ix:(a,b)=>b.ix_count-a.ix_count||b.net_count-a.net_count,
+  name:(a,b)=>a.name.localeCompare(b.name),upd:(a,b)=>b.updated.localeCompare(a.updated)}[st.sort];
+ return r.sort(s);
+};
+const tags=d=>[ai.has(d.id)?'<span class="tag r">AI DC</span>':'',lease.has(d.id)?'<span class="tag">임대 가능 표시</span>':'',has480(d)?'<span class="tag">480 VAC</span>':'',
+ d.diverse_serving_substations?'<span class="tag">변전소 이중화</span>':'',d.ix_count?`<span class="tag">IX ${d.ix_count}</span>`:'',
+ d.approx?'<span class="tag">좌표 없음</span>':''].join('');
+let vb=VIEWS.cap;
+const CITIES={all:[['서울',37.57,126.98],['부산',35.18,129.08],['대전',36.35,127.38],['대구',35.87,128.6],['광주',35.16,126.85],['제주',33.45,126.55],['강원',37.75,128.3]],
+ cap:[['서울',37.62,126.98],['인천',37.47,126.68],['성남',37.40,127.13],['안양',37.38,126.93],['용인 수지',37.31,127.09],['하남',37.55,127.23],['과천',37.44,126.99],['고양',37.67,126.80]]};
+const prj=(lat,lon)=>[(lon-124)*Math.cos(36.5*Math.PI/180)*100,(39-lat)*100];
+const drawDots=r=>{
+ const svg=$('#map'),w=svg.clientWidth||600,k=vb[2]/w;
+ $('#lbl').innerHTML=CITIES[st.view].map(([n,la,lo])=>{const[x,y]=prj(la,lo);return `<text x="${x}" y="${y}" font-size="${13*k}" text-anchor="middle">${n}</text>`}).join('');
+ const ids=new Set(r.map(d=>d.id));
+ const pts=DATA.filter(d=>ids.has(d.id)).sort((a,b)=>b.net_count-a.net_count);
+ $('#dots').innerHTML=pts.map(d=>{const rr=(4+Math.sqrt(d.net_count)*2.2)*k,on=ai.has(d.id),sel=st.sel===d.id;
+  const fill=d.approx?'none':(on?'var(--red)':'var(--ink)');const stroke=d.approx?(on?'var(--red)':'var(--grey)'):'var(--bg)';
+  return `<circle data-id="${d.id}" cx="${d.x}" cy="${d.y}" r="${rr}" fill="${fill}" fill-opacity="${d.approx?1:.82}" stroke="${stroke}" stroke-width="${(d.approx?2:1)*k}">`
+   +`<title>${esc(d.name)} · 네트워크 ${d.net_count}</title></circle>`
+   +(sel?`<circle cx="${d.x}" cy="${d.y}" r="${rr+5*k}" fill="none" stroke="var(--red)" stroke-width="${2.5*k}" pointer-events="none"/>`:'');}).join('');
+};
+const setView=v=>{st.view=v;vb=VIEWS[v];$('#map').setAttribute('viewBox',vb.join(' '));
+ $('#vAll').setAttribute('aria-pressed',v==='all');$('#vCap').setAttribute('aria-pressed',v==='cap');render()};
+const render=()=>{
+ const r=list();
+ $('#cnt').textContent=`${r.length}곳 표시 / 전체 ${DATA.length}곳`;
+ $('#fAi').textContent=ai.size;$('#fSale').textContent=DATA.filter(hasSale).length;
+ $('#rows').innerHTML=r.length?r.map(d=>`<div class="row${st.sel===d.id?' sel':''}" data-id="${d.id}">
+  <div class="n">${d.net_count}<small>네트워크</small></div>
+  <div><h3>${esc(d.name)}</h3><p>${esc(d.org_name)} · ${esc(d.city)}</p><div>${tags(d)}</div></div>
+  <div class="btns"><button data-lease="${d.id}" aria-pressed="${lease.has(d.id)}" aria-label="${esc(d.name)} 임대 가능 표시">임대</button><button class="ai" data-ai="${d.id}" aria-pressed="${ai.has(d.id)}" aria-label="${esc(d.name)} AI DC 표시">AI</button></div></div>`).join('')
+  :'<div class="empty">조건에 맞는 시설이 없습니다. 필터를 줄여 보세요.</div>';
+ drawDots(r);
+};
+const detail=id=>{
+ st.sel=id;const d=DATA.find(x=>x.id===id);const band=$('#detailBand');
+ if(!d){band.hidden=true;render();return}
+ if(!d.approx&&st.view==='cap'&&!(d.x>vb[0]&&d.x<vb[0]+vb[2]&&d.y>vb[1]&&d.y<vb[1]+vb[3]))setView('all');
+ const F=[['운영사',esc(d.org_name)],['영업 연락처',[d.sales_email?`<a href="mailto:${esc(d.sales_email)}">${esc(d.sales_email)}</a>`:'',esc(d.sales_phone)].filter(Boolean).join('<br>')||'공개 안 함'],['주소',esc([d.address1,d.address2,d.city,d.state,d.zipcode].filter(Boolean).join(', '))+(d.approx?' <span class="tag">좌표 없음</span>':'')],
+  ['연결 네트워크',d.net_count],['IX',d.ix_count],['캐리어',d.carrier_count],
+  ['전력 사양',esc((d.available_voltage_services||[]).join(', '))||'표기 없음'],
+  ['변전소 이중화',d.diverse_serving_substations?'예':'표기 없음'],['건물 소유',esc(d.property)||'표기 없음'],
+  ['다른 이름',esc(d.aka)||'—'],['PeeringDB 수정',esc(String(d.updated).slice(0,10))],
+  ['웹사이트',d.website&&/^https?:\/\//.test(d.website)?`<a href="${esc(d.website)}" target="_blank" rel="noopener">${esc(d.website)}</a>`:'—'],
+  ['PeeringDB',`<a href="https://www.peeringdb.com/fac/${+d.id}" target="_blank" rel="noopener">fac/${+d.id}</a>`]];
+ $('#detail').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-top:14px">
+  <div><h2>${esc(d.name)}</h2><div>${tags(d)}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-lease="${d.id}" aria-pressed="${lease.has(d.id)}">임대 가능으로 표시</button><button class="ai" data-ai="${d.id}" aria-pressed="${ai.has(d.id)}">AI DC로 표시</button><button id="close">닫기</button></div></div>
+  <dl class="dgrid">${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  ${d.notes?`<p class="notes">${esc(d.notes)}</p>`:''}`;
+ band.hidden=false;render();
+};
+const redraw=()=>{if(st.sel)detail(st.sel);else render()};
+const toggleAi=async id=>{
+ const on=!ai.has(id);on?ai.add(id):ai.delete(id);redraw();
+ if(!db){save();return}
+ const d=DATA.find(x=>x.id===id);
+ try{const ref=db.doc('aidc/'+id);on?await ref.set({id,name:d.name,org:d.org_name,at:Date.now()}):await ref.delete()}
+ catch(err){on?ai.delete(id):ai.add(id);redraw();toast('저장하지 못했습니다. 편집 권한을 확인하세요')}
+};
+const toggleLease=async id=>{
+ const on=!lease.has(id);on?lease.add(id):lease.delete(id);redraw();
+ if(!db){toast('공유 저장에 연결되지 않아 새로고침하면 사라집니다');return}
+ const d=DATA.find(x=>x.id===id);
+ try{const ref=db.doc('lease/'+id);on?await ref.set({id,name:d.name,org:d.org_name,at:Date.now()}):await ref.delete()}
+ catch(err){on?lease.delete(id):lease.add(id);redraw();toast('저장하지 못했습니다. 편집 권한을 확인하세요')}
+};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)};
+document.addEventListener('click',e=>{
+ const l=e.target.closest('[data-lease]');if(l){e.stopPropagation();toggleLease(+l.dataset.lease);return}
+ const a=e.target.closest('[data-ai]');if(a){e.stopPropagation();toggleAi(+a.dataset.ai);return}
+ const r=e.target.closest('.row,#dots circle[data-id]');if(r){detail(+r.dataset.id);if(r.tagName==='circle')$('#detailBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ if(e.target.id==='close')detail(null);
+});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('#org').addEventListener('change',e=>{st.org=e.target.value;render()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
+[['tSale','sale'],['tAi','ai'],['tVac','vac'],['tSub','sub']].forEach(([b,k])=>$('#'+b).addEventListener('click',e=>{st[k]=!st[k];e.currentTarget.setAttribute('aria-pressed',st[k]);render()}));
+$('#reset').addEventListener('click',()=>{Object.assign(st,{q:'',org:'',sale:true,ai:false,vac:false,sub:false});$('#q').value='';$('#org').value='';
+ ['tAi','tVac','tSub'].forEach(b=>$('#'+b).setAttribute('aria-pressed',false));$('#tSale').setAttribute('aria-pressed',true);render()});
+$('#vAll').addEventListener('click',()=>setView('all'));$('#vCap').addEventListener('click',()=>setView('cap'));
+$('#copy').addEventListener('click',async()=>{const out=DATA.filter(d=>ai.has(d.id)).map(d=>({id:d.id,name:d.name,org:d.org_name}));
+ try{await navigator.clipboard.writeText(JSON.stringify(out,null,1));toast(`${out.length}곳을 JSON으로 복사했습니다`)}catch(err){toast('복사가 막혔습니다')}});
+$('#fVac').textContent=DATA.filter(has480).length;$('#fSub').textContent=DATA.filter(d=>d.diverse_serving_substations).length;$('#fTotal').textContent=DATA.length;
+const connect=async()=>{
+ const timer=setTimeout(()=>{if(!db)sync('공유 저장에 연결되지 않아 이 브라우저에만 저장됩니다')},10000);
+ let x=null;try{x=await window.claude?.use?.('db')}catch(e){}
+ if(!x){clearTimeout(timer);sync('로그인하지 않아 공유 저장을 쓸 수 없습니다. 표시는 이 브라우저에만 저장됩니다');return}
+ db=x;
+ db.collection('aidc').onSnapshot(snap=>{
+  clearTimeout(timer);
+  ai=new Set(snap.docs.map(d=>+(d.data().id??d.id)));
+  const mv=local.filter(id=>!ai.has(id)&&DATA.some(d=>d.id===id));
+  sync(`공유 저장 연결됨 · AI 표시 ${ai.size}곳`+(snap.metadata?.fromCache?' (갱신 중)':''),mv.length&&!snap.metadata?.fromCache?`이 브라우저의 표시 ${mv.length}곳 올리기`:'');
+  redraw();
+ },err=>{clearTimeout(timer);sync('공유 저장을 읽지 못했습니다. 새로고침해 보세요')});
+ db.collection('lease').onSnapshot(snap=>{lease=new Set(snap.docs.map(d=>+(d.data().id??d.id)));redraw()},err=>{});
+};
+document.addEventListener('click',async e=>{if(e.target.id!=='move'||!db)return;e.target.disabled=true;
+ for(const id of local)if(!ai.has(id)){const d=DATA.find(x=>x.id===id);if(d)try{await db.doc('aidc/'+id).set({id,name:d.name,org:d.org_name,at:Date.now()})}catch(err){}}
+ local=[];try{localStorage.removeItem(KEY)}catch(err){}});
+connect();
+const ro=new ResizeObserver(()=>drawDots(list()));ro.observe($('#map'));
+setView('cap');
+}
+</script>
+</body>
+</html>
