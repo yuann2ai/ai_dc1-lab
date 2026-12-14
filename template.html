@@ -227,7 +227,7 @@ const detail=id=>{
   <dl class="dgrid">${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   ${done.has(d.id)?`<div style="margin:0 0 18px;max-width:75ch"><label for="memo" style="display:block;font-weight:600;margin-bottom:6px">연락 메모 · ${esc(new Date(done.get(d.id).at).toLocaleDateString('ko-KR'))} 연락</label>
    <textarea id="memo" placeholder="연락 결과, 담당자, 견적, 다음 할 일">${esc(done.get(d.id).memo||'')}</textarea>
-   <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="memoSave" data-id="${d.id}">메모 저장</button><span id="memoSt" style="font-size:14px;color:var(--grey)"></span></div></div>`:''}
+   <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="memoSave" data-id="${d.id}">메모 저장</button><span id="memoSt" role="status" style="font-size:14px;color:var(--grey)">${memoMsg.id===d.id?esc(memoMsg.t):''}</span></div></div>`:''}
   ${d.notes?`<p class="notes">${esc(d.notes)}</p>`:''}`;
  band.hidden=false;render();
 };
@@ -252,11 +252,13 @@ const toggleDone=async id=>{
  try{const ref=db.doc('contacted/'+id);on?await ref.set({id,name:d.name,org:d.org_name,at:done.get(id).at,memo:''}):await ref.delete()}
  catch(err){on?done.delete(id):done.set(id,prev);redraw();toast('저장하지 못했습니다. 편집 권한을 확인하세요')}
 };
+let memoMsg={id:null,t:''};
 const saveMemo=async id=>{
- const d=DATA.find(x=>x.id===id),c=done.get(id);if(!c)return;const memo=$('#memo').value.slice(0,2000),stt=$('#memoSt');
+ const d=DATA.find(x=>x.id===id),c=done.get(id);if(!c)return;const memo=$('#memo').value.slice(0,2000);
+ const stt={set textContent(t){memoMsg={id,t};const e=$('#memoSt');if(e)e.textContent=t}};
  if(!db){c.memo=memo;stt.textContent='공유 저장에 연결되지 않아 새로고침하면 사라집니다';render();return}
  stt.textContent='저장 중…';
- try{await db.doc('contacted/'+id).set({id,name:d.name,org:d.org_name,at:c.at,memo});c.memo=memo;stt.textContent='저장했습니다';render()}
+ try{await db.doc('contacted/'+id).set({id,name:d.name,org:d.org_name,at:c.at,memo});c.memo=memo;stt.textContent='저장했습니다 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});render()}
  catch(err){stt.textContent='저장하지 못했습니다. 편집 권한을 확인하세요'}
 };
 const toggleLease=async id=>{

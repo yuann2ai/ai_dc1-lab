@@ -19,7 +19,7 @@ PeeringDB에 등록된 한국 데이터센터(`https://www.peeringdb.com/api/fac
 | `build.py` | 데이터를 넣어 `index.html` 생성 |
 | `data/fac.json` | PeeringDB 응답 사본 (2026-12-14 수신, 47곳) |
 | `data/skorea_provinces_geo_simple.json` | 시도 경계, 통계청 2013 ([southkorea-maps](https://github.com/southkorea/southkorea-maps)) |
-| `data/marks.json` | 공유 저장소의 AI DC·임대 표시 사본 |
+| `data/marks.json` | 공유 저장소의 AI DC·임대 표시·연락 기록 사본 |
 | `index.html` | 빌드 결과 |
 
 ## 데이터 갱신
@@ -34,4 +34,4 @@ python build.py
 
 ## 표시 목록
 
-`data/marks.json`은 공유 저장소의 `aidc`(AI DC)와 `lease`(임대 가능) 표시를 내보낸 사본이다. 페이지는 이 파일을 읽지 않는다. 기록용이다. `at`은 표시한 시각(epoch ms).
+`data/marks.json`은 공유 저장소의 `aidc`(AI DC), `lease`(임대 가능), `contacted`(연락 기록과 메모)를 내보낸 사본이다. 페이지는 이 파일을 읽지 않는다. 기록용이다. `at`은 표시한 시각(epoch ms).

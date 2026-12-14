@@ -148,5 +148,14 @@
    "org": "KINX Inc.",
    "at": 1797233400000
   }
+ ],
+ "contacted": [
+  {
+   "id": 7354,
+   "name": "Equinix SL1 - Seoul",
+   "org": "Equinix, Inc.",
+   "at": 1797233366270,
+   "memo": "ㅎㅇ"
+  }
  ]
 }
