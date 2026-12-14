@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한국 AI 데이터센터 찾기</title>
-<meta name="claude:search" content="PeeringDB에 등록된 한국 데이터센터 47곳을 지도와 목록으로 검색하는 페이지. 이름·운영사·도시로 찾고, 임대 가능 여부(영업 연락처·직접 표시)와 전력 사양, 변전소 이중화로 거르고, AI 데이터센터로 직접 표시해 모아 볼 수 있다. 흰 바탕에 검은 글자와 빨간 강조색을 쓴 시간표 같은 디자인에 시도 경계 지도가 붙어 있다. 데이터센터 디렉터리, 코로케이션 지도라고도 부를 수 있다.">
+<meta name="claude:search" content="PeeringDB에 등록된 한국 데이터센터 47곳을 지도와 목록으로 검색하는 페이지. 이름·운영사·도시로 찾고, 임대 가능 여부(영업 연락처·직접 표시)와 전력 사양, 변전소 이중화로 거르고, AI 데이터센터로 직접 표시해 모아 볼 수 있고, 연락해 본 곳은 메모와 함께 목록 아래 따로 모은다. 흰 바탕에 검은 글자와 빨간 강조색을 쓴 시간표 같은 디자인에 시도 경계 지도가 붙어 있다. 데이터센터 디렉터리, 코로케이션 지도라고도 부를 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=Noto+Sans+KR:wght@400;600;800&display=swap">
 <style>
@@ -52,7 +52,17 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:
 .row p{margin:2px 0 0;font-size:13px;color:var(--grey)}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);padding:0 6px;margin:4px 4px 0 0;color:var(--ink)}
 .tag.r{border-color:var(--red);color:var(--red)}
-.row .btns{display:flex;gap:6px}.row .btns button{min-width:52px;font-weight:600}
+.row .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:190px}
+.row.done{grid-template-columns:minmax(0,1fr) auto;cursor:pointer;opacity:.85}
+#doneBox h3{margin:28px 0 0;padding:8px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);font-size:16px}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg>div{background:var(--bg);color:var(--ink);border-top:6px solid var(--red);padding:20px;max-width:420px;width:100%}
+.dlg p{margin:0 0 16px}
+#memo{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;resize:vertical}
+.memo{margin:4px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.dlg .b{display:flex;gap:8px;justify-content:flex-end}
+#dlgYes{background:var(--red);border-color:var(--red);color:#fff}.row .btns button{min-width:52px;font-weight:600}
 #detail{border-top:10px solid var(--ink);margin-top:8px}
 #detail h2{font:800 clamp(24px,3vw,36px)/1.1 Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;margin:0 0 6px}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 28px;margin:16px 0}
@@ -119,6 +129,7 @@ footer{color:var(--grey);font-size:13px;border-top:1px solid var(--line)}
   <div id="sync" class="count" style="border-bottom:0;padding-bottom:0">공유 저장 연결 중…</div>
   <div class="count"><span id="cnt"></span><button id="copy" style="min-height:32px;font-size:14px">AI 표시 목록 복사</button></div>
   <div id="rows"></div>
+  <div id="doneBox" hidden><h3>연락한 곳 <span id="doneN" style="color:var(--grey);font-weight:400"></span></h3><div id="done"></div></div>
  </div>
 </main>
 
@@ -130,6 +141,7 @@ footer{color:var(--grey);font-size:13px;border-top:1px solid var(--line)}
  <div class="wrap">데이터: PeeringDB API, 2026-12-14에 받은 사본 (마지막 수정 2026-10-27). 지도 경계: 통계청 2013 시도 경계(southkorea-maps). AI DC와 임대 가능 표시는 공유 저장소에 기록되어 이 페이지를 여는 사람 모두에게 보입니다 (로그인하지 않으면 이 브라우저에만 저장).</div>
 </footer>
 <div class="toast" id="toast"></div>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><p id="dlgT"></p><div class="b"><button id="dlgNo">취소</button><button id="dlgYes">확인</button></div></div></div>
 
 <script>
 {
@@ -138,7 +150,7 @@ const DATA=[{"id":143,"name":"KINX Dogok","org_name":"KINX Inc.","city":"Seoul",
 const KEY='kr-dc-ai-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let ai=new Set(),lease=new Set(),db=null,local=[];
+let ai=new Set(),lease=new Set(),done=new Map(),db=null,local=[];
 try{local=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 ai=new Set(local);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...ai]))}catch(e){}};
@@ -158,7 +170,7 @@ const hasSale=d=>!!(d.sales_email||d.sales_phone)||lease.has(d.id);
 const list=()=>{
  const q=st.q.trim().toLowerCase();
  let r=DATA.filter(d=>(!q||[d.name,d.org_name,d.city,d.state,d.address1,d.address2,d.aka,d.notes].join(' ').toLowerCase().includes(q))
-  &&(!st.org||d.org_name===st.org)&&(!st.ai||ai.has(d.id))&&(!st.vac||has480(d))&&(!st.sub||d.diverse_serving_substations)&&(!st.sale||hasSale(d)));
+  &&(!st.org||d.org_name===st.org)&&(!st.ai||ai.has(d.id))&&(!st.vac||has480(d))&&(!st.sub||d.diverse_serving_substations)&&(!st.sale||hasSale(d))&&!done.has(d.id));
  const s={net:(a,b)=>b.net_count-a.net_count||a.name.localeCompare(b.name),ix:(a,b)=>b.ix_count-a.ix_count||b.net_count-a.net_count,
   name:(a,b)=>a.name.localeCompare(b.name),upd:(a,b)=>b.updated.localeCompare(a.updated)}[st.sort];
  return r.sort(s);
@@ -185,12 +197,16 @@ const setView=v=>{st.view=v;vb=VIEWS[v];$('#map').setAttribute('viewBox',vb.join
  $('#vAll').setAttribute('aria-pressed',v==='all');$('#vCap').setAttribute('aria-pressed',v==='cap');render()};
 const render=()=>{
  const r=list();
- $('#cnt').textContent=`${r.length}곳 표시 / 전체 ${DATA.length}곳`;
+ $('#cnt').textContent=`${r.length}곳 표시 / 전체 ${DATA.length}곳`+(done.size?` · 연락한 ${done.size}곳 따로`:'');
+ const dl=DATA.filter(d=>done.has(d.id)).sort((a,b)=>done.get(b.id).at-done.get(a.id).at);
+ $('#doneBox').hidden=!dl.length;$('#doneN').textContent=dl.length+'곳';
+ $('#done').innerHTML=dl.map(d=>`<div class="row done${st.sel===d.id?' sel':''}" data-id="${d.id}"><div><h3>${esc(d.name)}</h3><p>${esc(d.org_name)} · 연락 ${esc(new Date(done.get(d.id).at).toLocaleDateString('ko-KR'))}</p>${done.get(d.id).memo?`<p class="memo">${esc(done.get(d.id).memo)}</p>`:''}</div>
+  <div class="btns"><button data-done="${d.id}" aria-label="${esc(d.name)} 목록으로 되돌리기">되돌리기</button></div></div>`).join('');
  $('#fAi').textContent=ai.size;$('#fSale').textContent=DATA.filter(hasSale).length;
  $('#rows').innerHTML=r.length?r.map(d=>`<div class="row${st.sel===d.id?' sel':''}" data-id="${d.id}">
   <div class="n">${d.net_count}<small>네트워크</small></div>
   <div><h3>${esc(d.name)}</h3><p>${esc(d.org_name)} · ${esc(d.city)}</p><div>${tags(d)}</div></div>
-  <div class="btns"><button data-lease="${d.id}" aria-pressed="${lease.has(d.id)}" aria-label="${esc(d.name)} 임대 가능 표시">임대</button><button class="ai" data-ai="${d.id}" aria-pressed="${ai.has(d.id)}" aria-label="${esc(d.name)} AI DC 표시">AI</button></div></div>`).join('')
+  <div class="btns"><button data-done="${d.id}" aria-label="${esc(d.name)} 연락함으로 옮기기">연락함</button><button data-lease="${d.id}" aria-pressed="${lease.has(d.id)}" aria-label="${esc(d.name)} 임대 가능 표시">임대</button><button class="ai" data-ai="${d.id}" aria-pressed="${ai.has(d.id)}" aria-label="${esc(d.name)} AI DC 표시">AI</button></div></div>`).join('')
   :'<div class="empty">조건에 맞는 시설이 없습니다. 필터를 줄여 보세요.</div>';
  drawDots(r);
 };
@@ -207,12 +223,15 @@ const detail=id=>{
   ['PeeringDB',`<a href="https://www.peeringdb.com/fac/${+d.id}" target="_blank" rel="noopener">fac/${+d.id}</a>`]];
  $('#detail').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-top:14px">
   <div><h2>${esc(d.name)}</h2><div>${tags(d)}</div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-lease="${d.id}" aria-pressed="${lease.has(d.id)}">임대 가능으로 표시</button><button class="ai" data-ai="${d.id}" aria-pressed="${ai.has(d.id)}">AI DC로 표시</button><button id="close">닫기</button></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-done="${d.id}">${done.has(d.id)?'목록으로 되돌리기':'연락함으로 옮기기'}</button><button data-lease="${d.id}" aria-pressed="${lease.has(d.id)}">임대 가능으로 표시</button><button class="ai" data-ai="${d.id}" aria-pressed="${ai.has(d.id)}">AI DC로 표시</button><button id="close">닫기</button></div></div>
   <dl class="dgrid">${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  ${done.has(d.id)?`<div style="margin:0 0 18px;max-width:75ch"><label for="memo" style="display:block;font-weight:600;margin-bottom:6px">연락 메모 · ${esc(new Date(done.get(d.id).at).toLocaleDateString('ko-KR'))} 연락</label>
+   <textarea id="memo" placeholder="연락 결과, 담당자, 견적, 다음 할 일">${esc(done.get(d.id).memo||'')}</textarea>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="memoSave" data-id="${d.id}">메모 저장</button><span id="memoSt" style="font-size:14px;color:var(--grey)"></span></div></div>`:''}
   ${d.notes?`<p class="notes">${esc(d.notes)}</p>`:''}`;
  band.hidden=false;render();
 };
-const redraw=()=>{if(st.sel)detail(st.sel);else render()};
+const redraw=()=>{if(st.sel&&document.activeElement?.id!=='memo')detail(st.sel);else render()};
 const toggleAi=async id=>{
  const on=!ai.has(id);on?ai.add(id):ai.delete(id);redraw();
  if(!db){save();return}
@@ -220,8 +239,29 @@ const toggleAi=async id=>{
  try{const ref=db.doc('aidc/'+id);on?await ref.set({id,name:d.name,org:d.org_name,at:Date.now()}):await ref.delete()}
  catch(err){on?ai.delete(id):ai.add(id);redraw();toast('저장하지 못했습니다. 편집 권한을 확인하세요')}
 };
+const ask=(t,yes)=>new Promise(res=>{const g=$('#dlg'),y=$('#dlgYes'),n=$('#dlgNo'),back=document.activeElement;
+ $('#dlgT').textContent=t;y.textContent=yes;g.hidden=false;n.focus();
+ const end=v=>{g.hidden=true;y.onclick=n.onclick=g.onkeydown=null;back?.focus?.();res(v)};
+ y.onclick=()=>end(true);n.onclick=()=>end(false);g.onkeydown=e=>{if(e.key==='Escape')end(false)}});
+const toggleDone=async id=>{
+ const d=DATA.find(x=>x.id===id),on=!done.has(id);
+ if(on&&!await ask(`${d.name}을(를) 연락한 곳으로 옮길까요? 목록과 지도에서 빠지고 아래 "연락한 곳"에 모입니다.`,'옮기기'))return;
+ if(!on&&!await ask(`${d.name}을(를) 연락한 곳에서 빼고 목록으로 되돌릴까요? 메모도 지워집니다.`,'되돌리기'))return;
+ const prev=done.get(id);on?done.set(id,{at:Date.now(),memo:''}):done.delete(id);redraw();
+ if(!db){toast('공유 저장에 연결되지 않아 새로고침하면 사라집니다');return}
+ try{const ref=db.doc('contacted/'+id);on?await ref.set({id,name:d.name,org:d.org_name,at:done.get(id).at,memo:''}):await ref.delete()}
+ catch(err){on?done.delete(id):done.set(id,prev);redraw();toast('저장하지 못했습니다. 편집 권한을 확인하세요')}
+};
+const saveMemo=async id=>{
+ const d=DATA.find(x=>x.id===id),c=done.get(id);if(!c)return;const memo=$('#memo').value.slice(0,2000),stt=$('#memoSt');
+ if(!db){c.memo=memo;stt.textContent='공유 저장에 연결되지 않아 새로고침하면 사라집니다';render();return}
+ stt.textContent='저장 중…';
+ try{await db.doc('contacted/'+id).set({id,name:d.name,org:d.org_name,at:c.at,memo});c.memo=memo;stt.textContent='저장했습니다';render()}
+ catch(err){stt.textContent='저장하지 못했습니다. 편집 권한을 확인하세요'}
+};
 const toggleLease=async id=>{
- const on=!lease.has(id);on?lease.add(id):lease.delete(id);redraw();
+ const on=!lease.has(id);
+ if(!on&&!await ask(`${DATA.find(x=>x.id===id).name}의 임대 가능 표시를 끌까요? 이 페이지를 보는 모든 사람에게서 꺼집니다.`,'끄기'))return;on?lease.add(id):lease.delete(id);redraw();
  if(!db){toast('공유 저장에 연결되지 않아 새로고침하면 사라집니다');return}
  const d=DATA.find(x=>x.id===id);
  try{const ref=db.doc('lease/'+id);on?await ref.set({id,name:d.name,org:d.org_name,at:Date.now()}):await ref.delete()}
@@ -229,6 +269,8 @@ const toggleLease=async id=>{
 };
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)};
 document.addEventListener('click',e=>{
+ if(e.target.id==='memoSave'){saveMemo(+e.target.dataset.id);return}
+ const c=e.target.closest('[data-done]');if(c){e.stopPropagation();toggleDone(+c.dataset.done);return}
  const l=e.target.closest('[data-lease]');if(l){e.stopPropagation();toggleLease(+l.dataset.lease);return}
  const a=e.target.closest('[data-ai]');if(a){e.stopPropagation();toggleAi(+a.dataset.ai);return}
  const r=e.target.closest('.row,#dots circle[data-id]');if(r){detail(+r.dataset.id);if(r.tagName==='circle')$('#detailBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
@@ -256,6 +298,7 @@ const connect=async()=>{
   sync(`공유 저장 연결됨 · AI 표시 ${ai.size}곳`+(snap.metadata?.fromCache?' (갱신 중)':''),mv.length&&!snap.metadata?.fromCache?`이 브라우저의 표시 ${mv.length}곳 올리기`:'');
   redraw();
  },err=>{clearTimeout(timer);sync('공유 저장을 읽지 못했습니다. 새로고침해 보세요')});
+ db.collection('contacted').onSnapshot(snap=>{done=new Map(snap.docs.map(d=>{const v=d.data();return[+(v.id??d.id),{at:+v.at||0,memo:String(v.memo??'')}]}));redraw()},err=>{});
  db.collection('lease').onSnapshot(snap=>{lease=new Set(snap.docs.map(d=>+(d.data().id??d.id)));redraw()},err=>{});
 };
 document.addEventListener('click',async e=>{if(e.target.id!=='move'||!db)return;e.target.disabled=true;
