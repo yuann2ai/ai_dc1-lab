@@ -18,6 +18,7 @@ PeeringDB에 등록된 한국 데이터센터(`https://www.peeringdb.com/api/fac
 | `build.py` | 데이터를 넣어 `index.html` 생성 |
 | `data/fac.json` | PeeringDB 응답 사본 (2026-12-14 수신, 47곳) |
 | `data/skorea_provinces_geo_simple.json` | 시도 경계, 통계청 2013 ([southkorea-maps](https://github.com/southkorea/southkorea-maps)) |
+| `data/marks.json` | 공유 저장소의 AI DC·임대 표시 사본 |
 | `index.html` | 빌드 결과 |
 
 ## 데이터 갱신
@@ -29,3 +30,7 @@ python build.py
 
 새 시설에 좌표가 없고 도시가 `build.py`의 `CITY` 표에 없으면 빌드가 KeyError로 멈춘다. 도시 중심 좌표를 표에 추가할 것.
 헤더 문구 "47곳 중 43곳이 수도권에"는 `template.html`에 고정돼 있어 데이터가 바뀌면 직접 고친다.
+
+## 표시 목록
+
+`data/marks.json`은 공유 저장소의 `aidc`(AI DC)와 `lease`(임대 가능) 표시를 내보낸 사본이다. 페이지는 이 파일을 읽지 않는다. 기록용이다. `at`은 표시한 시각(epoch ms).

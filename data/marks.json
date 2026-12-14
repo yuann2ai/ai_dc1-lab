@@ -1,0 +1,104 @@
+{
+ "exported": "2026-12-14",
+ "source": "claude.ai artifact shared store",
+ "aidc": [
+  {
+   "id": 15130,
+   "name": "STTGDC SEL1",
+   "org": "STTGDC",
+   "at": 1797232200000
+  }
+ ],
+ "lease": [
+  {
+   "id": 2491,
+   "name": "kt cloud Mokdong(MD2)",
+   "org": "kt cloud Co., Ltd",
+   "at": 1797232365377
+  },
+  {
+   "id": 9210,
+   "name": "Digital Realty ICN10 - Seoul",
+   "org": "Digital Realty",
+   "at": 1797232356764
+  },
+  {
+   "id": 9508,
+   "name": "DREAMMARK1 Datacenter",
+   "org": "DREAMLINE CO.",
+   "at": 1797232369007
+  },
+  {
+   "id": 9509,
+   "name": "DREAMMARK1 IDC",
+   "org": "DREAMLINE CO.",
+   "at": 1797232369508
+  },
+  {
+   "id": 11210,
+   "name": "Daou MaPo",
+   "org": "DAOU TECHNOLOGY",
+   "at": 1797232372979
+  },
+  {
+   "id": 11395,
+   "name": "LG CNS Kasan",
+   "org": "LG CNS",
+   "at": 1797232368005
+  },
+  {
+   "id": 11396,
+   "name": "LG CNS Busan",
+   "org": "LG CNS",
+   "at": 1797232372583
+  },
+  {
+   "id": 12430,
+   "name": "Digital Edge SEL1 - Seoul",
+   "org": "Digital Edge DC",
+   "at": 1797232366036
+  },
+  {
+   "id": 12964,
+   "name": "kt cloud Bundang",
+   "org": "kt cloud Co., Ltd",
+   "at": 1797232381224
+  },
+  {
+   "id": 12965,
+   "name": "kt cloud Gangnam",
+   "org": "kt cloud Co., Ltd",
+   "at": 1797232381906
+  },
+  {
+   "id": 12966,
+   "name": "kt cloud Yeouido",
+   "org": "kt cloud Co., Ltd",
+   "at": 1797232371113
+  },
+  {
+   "id": 12975,
+   "name": "kt cloud Mokdong(MD1)",
+   "org": "kt cloud Co., Ltd",
+   "at": 1797232384805
+  },
+  {
+   "id": 15525,
+   "name": "Digital Edge SEL2 SEL3 - Seoul",
+   "org": "Digital Edge DC",
+   "at": 1797232379826
+  },
+  {
+   "id": 15919,
+   "name": "NetRealty SEL1 - Gasan",
+   "org": "NetRealty",
+   "at": 1797232357166
+  },
+  {
+   "id": 16327,
+   "name": "kt cloud Gasan",
+   "org": "kt cloud Co., Ltd",
+   "at": 1797232382786
+  }
+ ]
+}
